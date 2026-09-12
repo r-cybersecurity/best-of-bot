@@ -642,7 +642,7 @@ def submission_ranker(submission):
 
 
 def summarize(title, selftext_html, comments, char_limit):
-    model = "deepseek/deepseek-v4-flash-0731"
+    model = "z-ai/glm-5.3-flash"
 
     api_key = os.getenv("OPENROUTER_API_KEY")
     if not api_key:
@@ -709,8 +709,8 @@ def invoke_summary(open_router, model, user_content, char_limit):
                     "allow_fallbacks": True,
                     "preferred_min_throughput": 25,
                 },
-                # DeepSeek V4 Flash supports thinking; keep it light for summaries.
-                reasoning={"effort": "low"},
+                # GLM 5.3 Flash supports thinking; keep it light for summaries.
+                reasoning={"effort": "medium"},
                 # Bound each request so a stalled provider cannot hang the whole
                 # invocation; the retry loop above owns the retry policy.
                 timeout_ms=120000,
