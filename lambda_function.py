@@ -759,11 +759,27 @@ def invoke_summary(open_router, model, user_content, char_limit):
     )
 
 
+# Matches references to Reddit as the source of the post (the meta context the
+# prompt says not to restate), not Reddit as a factual third party in the story
+# itself. For example, "the data was sent to Reddit, X, and Acoustic" is a
+# legitimate fact and must not be disqualified, while "on Reddit" and "Reddit
+# post" are the meta references we want to reject.
+REDDIT_META_PATTERN = re.compile(
+    r"""
+    \b(?:on|from|in|via|across)\s+reddit\b   # on Reddit, from Reddit, ...
+    | \breddit\s+(?:post|thread|user|commenter|community|subreddit)\b
+    | \br/cybersecurity\b
+    """,
+    re.IGNORECASE | re.VERBOSE,
+)
+
+
 def is_disqualified(summary):
     """Return True when the model refused, apologized, or claimed it could not
     do the task instead of producing a summary, when it restated the Reddit
     context the prompt explicitly forbids mentioning, or when the response is
-    too short to be a real summary."""
+    too short to be a real summary. Mentions of Reddit as a factual third party
+    in the story are allowed."""
     lowered = summary.lower()
     if len(summary) < MIN_SUMMARY_LENGTH:
         return True
@@ -777,7 +793,7 @@ def is_disqualified(summary):
         )
     ):
         return True
-    if re.search(r"\breddit\b|r/cybersecurity", lowered):
+    if REDDIT_META_PATTERN.search(summary):
         return True
     return False
 
